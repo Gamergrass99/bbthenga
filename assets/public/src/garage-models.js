@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { isPaint, setPaint, vuMaterial } from './vu-material.js';
+import { touchFirst } from './device.js';
 
 export class GarageModels {
   constructor(garage, sky) {
@@ -81,7 +82,7 @@ export class GarageModels {
         texture.colorSpace = THREE.NoColorSpace;
         texture.flipY = false;                           // the models' texture coordinates are glTF's
         texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
-        texture.anisotropy = 4;
+        texture.anisotropy = touchFirst ? 1 : 4;
         this.decalTextures.set(name, texture);
         return texture;
       }, (error) => {
