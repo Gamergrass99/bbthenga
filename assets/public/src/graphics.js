@@ -42,7 +42,8 @@ const LOW_END_PHONE = {
 };
 // Android WebView commonly reports RAM in powers of two. Six GB or less is a conservative
 // low-end threshold for this WebGL game; the CPU-core check catches older quad-core phones.
-const lowEnd = (navigator.deviceMemory ?? 8) <= 6 || (navigator.hardwareConcurrency ?? 8) <= 4;
+const reportedMemory = navigator.deviceMemory ?? (/Android/i.test(navigator.userAgent) ? 4 : 8);
+const lowEnd = reportedMemory <= 6 || (navigator.hardwareConcurrency ?? 8) <= 4;
 export const DEFAULTS = touchFirst ? { ...PC, ...(lowEnd ? LOW_END_PHONE : PHONE) } : PC;
 const RANGES = {
   displayScale: [0.5, 1], shadowDetail: [0.5, 1], safeZone: [0.9, 1], flipInterval: [1, 2],
