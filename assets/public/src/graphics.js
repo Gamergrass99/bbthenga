@@ -35,10 +35,14 @@ const PC = {
 };
 const PHONE = { displayScale: 0.75, shadowDetail: 0.5, shaderLod: 1, colorCorrection: false };
 const LOW_END_PHONE = {
-  displayScale: 0.6, shadowDetail: 0.5, shaderLod: 2, sceneComplexity: 1, colorCorrection: false,
-  lensWater: false, waterNormalMap: false, lowTextureLod: true,
+  // Poco M3-class hardware: favour frame time over native-resolution rendering and water effects.
+  displayScale: 0.5, shadowDetail: 0.5, shaderLod: 2, sceneComplexity: 0, colorCorrection: false,
+  lensWater: false, waterReflection: false, waterNormalMap: false, waterDetail: 0.5,
+  lowTextureLod: true,
 };
-const lowEnd = (navigator.deviceMemory ?? 8) <= 2 || (navigator.hardwareConcurrency ?? 8) <= 4;
+// Android WebView commonly reports RAM in powers of two. Four GB is a useful low-end
+// threshold for this WebGL game; the CPU-core check also catches older quad-core phones.
+const lowEnd = (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4;
 export const DEFAULTS = touchFirst ? { ...PC, ...(lowEnd ? LOW_END_PHONE : PHONE) } : PC;
 const RANGES = {
   displayScale: [0.5, 1], shadowDetail: [0.5, 1], safeZone: [0.9, 1], flipInterval: [1, 2],
