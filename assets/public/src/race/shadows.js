@@ -32,6 +32,7 @@
 // instance matrices, with the rules per instance (#dynamics); each car is one skinned mesh (#car).
 import * as THREE from 'three';
 import * as gfx from '../graphics.js';
+import { touchFirst } from '../device.js';
 
 const SPLITS = [3, 15, 75, 375];     // ConstantDB ShadowSplits Default (composer +0x5c..+0x68)
 const REJECTION = 0.02;              // GfxComposer/Rejection Scale (composer +0x2c, 0x3ca3d70a)
@@ -186,7 +187,9 @@ export class Shadows {
         this.target = null;
         this.size = 0;
       }
-      stats.mode = this.#drop(eye) ? 2 : 0;
+      // The low-end mobile profile already uses baked lighting and blob shadows; avoid
+      // an additional depth render plus ground raycast every frame on phone GPUs.
+      stats.mode = !touchFirst && this.#drop(eye) ? 2 : 0;
     }
     const t3 = performance.now();
     stats.ms = t3 - t0;
