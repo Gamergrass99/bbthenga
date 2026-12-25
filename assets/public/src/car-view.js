@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { GarageModels, gameToScene } from './garage-models.js';
 import { setOpacity, setPaint, setSky, skyUniforms } from './vu-material.js';
+import { touchFirst } from './device.js';
 
 export class CarView {
   /** garage: ui/garage.json. */
@@ -20,7 +21,7 @@ export class CarView {
     this.canvas = canvas;
     this.garage = garage;
     this.view = garage.view;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchFirst, alpha: true, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // the game's colours, as they are
     this.renderer.setClearColor(0x000000, 0);
     this.scene = new THREE.Scene();
