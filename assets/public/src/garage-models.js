@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { isPaint, setPaint, vuMaterial } from './vu-material.js';
 import { touchFirst } from './device.js';
+import { optimizeTexture } from './texture-optimization.js';
 
 export class GarageModels {
   constructor(garage, sky) {
@@ -27,6 +28,11 @@ export class GarageModels {
         const converted = new Map();
         root.traverse((node) => {
           if (!node.isMesh) return;
+          for (const source of [node.material].flat()) {
+            for (const key of ['map', 'metalnessMap', 'normalMap', 'emissiveMap', 'aoMap', 'roughnessMap', 'alphaMap']) {
+              optimizeTexture(source?.[key]);
+            }
+          }
           if (node.isSkinnedMesh) node.frustumCulled = false;   // the pose reaches past its resting shape
           const swap = (m) => {
             if (!converted.has(m)) converted.set(m, vuMaterial(m, this.sky) ?? m);
