@@ -12,6 +12,7 @@
 // The numbers come from the game in its own space: X right, Y forward, Z up. A point (x, y, z)
 // of that space is (-x, z, y) in three.js, and the shaders work in game space where they can.
 import * as THREE from 'three';
+import { touchFirst } from './device.js';
 
 /** Layer of the objects the game mirrors in its water (docks, huts, rocks, cliffs, boats, sky). */
 export const REFLECTED = 1;
@@ -20,7 +21,7 @@ const WAVES_PER_AREA = 24;    // the strongest components of each area's wave sp
 const RIPPLES = 12;
 const GRID = 2;               // metres between vertices where waves move the surface (the game's finest water grid)
 const FLAT_GRID = 32;         // segments per side of a surface no waves reach
-const REFLECTION_SCALE = 0.5; // size of the reflection image relative to the screen
+const REFLECTION_SCALE = touchFirst ? 0.25 : 0.5; // lower mobile reflection resolution to reduce GPU fill cost
 
 export class Water {
   /** info: title.json's water section. */

@@ -26,6 +26,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Fireworks } from './fireworks.js';
 import { hasAncestor, sceneryLights, sceneryMaterials, slide } from './level-look.js';
+import { touchFirst } from './device.js';
 import { TipPoster } from './poster.js';
 import { REFLECTED, Water } from './water.js';
 
@@ -35,7 +36,7 @@ const FOV = 66;                 // vertical field of view, measured from the gam
 
 export class TitleBackground {
   constructor(canvas) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchFirst, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;    // no conversion: see above
     // three.js reads back every new shader's logs to report errors, which waits for the compile
     // to finish (a stall): only when developing (?dev in the address)
