@@ -25,8 +25,12 @@ export class CreditsScreen extends MenuScreen {
     super.enter();
     this.#addAreas();
     this.background.moveCamera('credits', CAMERA_IN);
-    const show = this.background.fireworks?.credits;
-    this.nextShow = show ? wait(show.firstDelay) : Infinity;
+    this.nextShow = Infinity;
+    this.background.loadFireworks().then((fireworks) => {
+      if (!this.active || !fireworks) return;
+      this.#addAreas();
+      this.nextShow = wait(fireworks.credits.firstDelay);
+    });
     cancelAnimationFrame(this.frame);
     let last = performance.now();
     const tick = (now) => {
