@@ -11,6 +11,7 @@ import { gameToScene } from '../garage-models.js';
 import { hasAncestor, sceneryLights, sceneryMaterials, slide } from '../level-look.js';
 import { REFLECTED, Water } from '../water.js';
 import { RacingLine } from './racing-line.js';
+import { optimizeTexture } from '../texture-optimization.js';
 
 // The speeds the AI drives the racing line at (ai-driver.js), for the game's cars at 1000 HP:
 // metres a second, and metres a second squared for the grip in bends and for braking.
@@ -59,6 +60,10 @@ export class Track {
       const inSky = hasAncestor(node, 'Sky');
       const baked = !!node.geometry?.attributes.color_1;         // the level's baked lighting (level-look.js)
       node.material = Array.isArray(node.material) ? node.material.map((m) => material(m, inSky, baked)) : material(node.material, inSky, baked);
+      for (const m of [node.material].flat()) {
+        optimizeTexture(m.map);
+        optimizeTexture(m.emissiveMap);
+      }
       if ([node.material].flat().some((m) => castOnly.has(m.name))) node.userData.vuCastOnly = true;
       if (node.userData.vuCastOnly) node.visible = false;
     });
