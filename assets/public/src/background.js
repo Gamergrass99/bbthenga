@@ -54,6 +54,7 @@ export class TitleBackground {
     this.view = null;            // where the camera is: { eye, target, up }
     this.glide = null;           // a move between views: { from, to, time, duration }
     this.fireworks = null;
+    this.fireworksPromise = null;
     this.tips = null;            // the main menu's Pro Tip poster
     this.lights = null;          // title.json's lights (the car select lights its car with them)
     this.ready = false;
@@ -70,12 +71,11 @@ export class TitleBackground {
     // each swapped texture's picture, picked now (the game's random trigger: all equally likely)
     const swaps = (info.textureSwaps ?? []).filter((t) => t.choices.length)
       .map((t) => ({ image: t.image, file: t.choices[Math.floor(Math.random() * t.choices.length)] }));
-    const [gltf, water, fireworks, rigs, paper, pictures] = await Promise.all([
+    const [gltf, water, rigs, paper, pictures] = await Promise.all([
       new GLTFLoader().loadAsync('assets/scenes/title.glb', (event) => {
         if (event.lengthComputable) onProgress(event.loaded / event.total);
       }),
       Water.load(info.water),
-      Fireworks.load().catch((error) => console.warn(error)),   // only the credits need them
       Promise.all((info.rigs ?? []).map((file) => new GLTFLoader().loadAsync(`assets/scenes/${file}`)
         .then((rig) => [file, rig], (error) => console.warn(error)))),   // without one, its props stay still
       tipPoster && loadImage('assets/ui/leaderboard_paper.png').catch((error) => console.warn(error)),
@@ -86,10 +86,6 @@ export class TitleBackground {
     if (paper) {
       this.tips = new TipPoster(tipPoster, paper);
       this.scene.add(this.tips.mesh);
-    }
-    if (fireworks) {
-      this.fireworks = fireworks;
-      this.scene.add(fireworks.group);
     }
     onProgress(1);
   }
@@ -206,6 +202,23 @@ export class TitleBackground {
     this.camera.up.copy(this.view.up);
     this.camera.lookAt(this.view.target);
     this.camera.updateMatrixWorld();
+  }
+
+  /** Load the credits-only particle effects on demand, not during the initial menu load. */
+  loadFireworks() {
+    if (this.fireworks) return Promise.resolve(this.fireworks);
+    if (!this.fireworksPromise) {
+      this.fireworksPromise = Fireworks.load().then((fireworks) => {
+        this.fireworks = fireworks;
+        this.scene.add(fireworks.group);
+        return fireworks;
+      }).catch((error) => {
+        console.warn(error);
+        this.fireworksPromise = null;
+        return null;
+      });
+    }
+    return this.fireworksPromise;
   }
 
   /** Resolution (the game's display scale): the picture is drawn at this share (0.5 to 1) of the
